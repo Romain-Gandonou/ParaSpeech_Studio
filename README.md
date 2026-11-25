@@ -74,10 +74,10 @@ paraspeech/
 │   │   │   └── normalise/
 │   │   │       └── .gitkeep
 │   │   ├── .gitkeep
+│   │   ├── audio.csv
 │   │   └── videos.csv
-│   ├── raw/
-│   │   └── .gitkeep
-│   └── audio.csv
+│   └── raw/
+│       └── .gitkeep
 ├── notebooks/
 │   ├── .gitkeep
 │   ├── extraire_audio.ipynb

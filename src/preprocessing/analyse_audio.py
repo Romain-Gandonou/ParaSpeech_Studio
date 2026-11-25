@@ -96,6 +96,10 @@ def analyser_et_enregistrer_audio(
     # 3. Calcul des indicateurs d'énergie (utiles pour détecter le bruit / la saturation)
     amplitude_max = float(np.max(np.abs(signal))) if nb_echantillons > 0 else 0.0
     energie_rms = float(np.sqrt(np.mean(signal**2))) if nb_echantillons > 0 else 0.0
+    energie_moyenne = float(np.mean(signal)) if nb_echantillons > 0 else 0.0
+    variance = float(np.mean((signal-amplitude_max)**2)) if nb_echantillons > 0 else 0.0
+        
+    
 
     # 4. Génération et sauvegarde du graphique amplitude / durée
     chemin_image = sauvegarder_graphique_amplitude(
@@ -116,19 +120,21 @@ def analyser_et_enregistrer_audio(
         "nombre_echantillons": nb_echantillons,
         "amplitude_max": round(amplitude_max, 6),
         "energie_rms_moyenne": round(energie_rms, 6),
+        "energie_moyenne": round(energie_moyenne, 6),
+        "variance": round(variance, 6),
     }
 
 
 def executer_pipeline_audio():
     """
     Fonction principale : parcourt le dossier d'extraction audio, saute les
-    fichiers déjà présents dans 'data/audio.csv' et traite uniquement les nouveaux.
+    fichiers déjà présents dans 'data/processed/audio.csv' et traite uniquement les nouveaux.
     """
     # Définition des chemins du projet
     racine = obtenir_chemins_projet()
     dossier_audio = racine / "data" / "processed" / "audio" / "extrait"
     dossier_graphiques = racine / "reports" / "graphiques"
-    fichier_csv = racine / "data" / "audio.csv"
+    fichier_csv = racine / "data" / "processed" / "audio.csv"
 
     # Vérification de l'existence du dossier source
     if not dossier_audio.exists():
@@ -169,6 +175,8 @@ def executer_pipeline_audio():
         "nombre_echantillons",
         "amplitude_max",
         "energie_rms_moyenne",
+        "energie_moyenne",
+        "variance",
     ]
 
     # Ouverture du CSV en mode ajout ('a' = append) pour conserver l'existant
