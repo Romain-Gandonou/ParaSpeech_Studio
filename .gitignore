@@ -1,10 +1,13 @@
 # --- ENVIRONNEMENT VIRTUEL (Dossier) ---
 # Ton dossier contenant les packages Python installés
 .venv/
+.env
 
 # --- LOGS ET SYSTÈME ---
 *.log
 .DS_Store
+*.db
+
 
 # --- CODE PYTHON ---
 __pycache__/
