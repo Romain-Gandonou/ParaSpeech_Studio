@@ -76,30 +76,77 @@ def sauvegarder_graphique_amplitude(
 
     return chemin_image
 
+def sauvegarder_graphique_zcr(
+    zcr_frames: np.ndarray,
+    sr: int,
+    hop_length: int,
+    duree: float,
+    nom_audio: str,
+    dossier_sortie: Path,
+) -> Path:
+    """
+    Trace l'évolution du Zero-Crossing Rate (ZCR) dans le temps,
+    la sauvegarde dans 'reports/graphiques/' au format PNG
+    et retourne le chemin du fichier image créé.
+    """
+    # Conversion des index de fenêtres (frames) en secondes pour l'axe X
+    temps_zcr = librosa.frames_to_time(np.arange(len(zcr_frames)), sr=sr, hop_length=hop_length)
+
+    # Création de la figure ZCR
+    plt.figure(figsize=(14, 4))
+    plt.plot(temps_zcr, zcr_frames, color="darkorange", linewidth=0.8, alpha=0.9)
+
+    # Ligne de repère visuelle pour identifier les zones de bruit intense ou d'applaudissements
+    plt.axhline(0.15, color="red", linestyle="--", linewidth=1, label="Seuil suspect (0.15)")
+
+    # Habillage du graphique
+    plt.title(f"Zero-Crossing Rate (ZCR) : {nom_audio} (Durée : {duree:.2f}s)")
+    plt.xlabel("Temps (secondes)")
+    plt.ylabel("Taux ZCR")
+    plt.xlim(0, duree)
+    plt.ylim(0, max(0.3, float(np.max(zcr_frames)) * 1.1) if len(zcr_frames) > 0 else 0.3)
+    plt.grid(True, linestyle="--", alpha=0.4)
+    plt.legend()
+    plt.tight_layout()
+
+    # Sauvegarde de l'image et libération de la mémoire
+    chemin_image_zcr = dossier_sortie / f"{Path(nom_audio).stem}_zcr.png"
+    plt.savefig(chemin_image_zcr, dpi=150)
+    plt.close()
+
+    return chemin_image_zcr
+
 
 def analyser_et_enregistrer_audio(
     chemin_audio: Path,
-    dossier_graphiques: Path,
+    dossier_graphiques_amplitude: Path,
+    dossier_graphiques_zcr: Path,
     racine_projet: Path,
 ) -> dict:
     """
-    Charge un fichier audio en mono avec librosa, génère son graphique
-    et retourne un dictionnaire contenant ses métadonnées importantes.
+    Charge un fichier audio en mono avec librosa, génère ses graphiques
+    (amplitude et ZCR) et retourne un dictionnaire contenant ses métadonnées.
     """
     # 1. Chargement du signal en mono (mono=True) à sa fréquence d'origine (sr=None)
     signal, sr = librosa.load(chemin_audio, sr=None, mono=True)
 
     # 2. Calcul des informations fondamentales
     nb_echantillons = len(signal)
-    duree_secondes = nb_echantillons / sr
+    duree_secondes = nb_echantillons / sr if sr > 0 else 0.0
+    hop_length = 512  # Taille du pas (en échantillons) entre deux fenêtres d'analyse ZCR
 
-    # 3. Calcul des indicateurs d'énergie (utiles pour détecter le bruit / la saturation)
-    amplitude_max = float(np.max(np.abs(signal))) if nb_echantillons > 0 else 0.0
-    energie_rms = float(np.sqrt(np.mean(signal**2))) if nb_echantillons > 0 else 0.0
-    energie_moyenne = float(np.mean(signal)) if nb_echantillons > 0 else 0.0
-    variance = float(np.mean((signal-amplitude_max)**2)) if nb_echantillons > 0 else 0.0
-        
-    
+    # 3. Calcul des indicateurs d'énergie et de bruit (utiles pour détecter bruit / saturation)
+    if nb_echantillons > 0:
+        amplitude_max = float(np.max(np.abs(signal)))
+        energie_rms = float(np.sqrt(np.mean(signal**2)))
+        energie_moyenne = float(np.mean(signal))
+        variance = float(np.var(signal))  # Variance statistique autour de la moyenne
+        # Calcul du Zero-Crossing Rate fenêtre par fenêtre, puis sa moyenne globale
+        zcr_frames = librosa.feature.zero_crossing_rate(y=signal, hop_length=hop_length)[0]
+        zcr_moyen = float(np.mean(zcr_frames))
+    else:
+        amplitude_max = energie_rms = energie_moyenne = variance = zcr_moyen = 0.0
+        zcr_frames = np.array([])
 
     # 4. Génération et sauvegarde du graphique amplitude / durée
     chemin_image = sauvegarder_graphique_amplitude(
@@ -107,14 +154,25 @@ def analyser_et_enregistrer_audio(
         sr=sr,
         duree=duree_secondes,
         nom_audio=chemin_audio.name,
-        dossier_sortie=dossier_graphiques,
+        dossier_sortie=dossier_graphiques_amplitude,
     )
 
-    # 5. Retour des métadonnées structurées pour le fichier CSV
+    # 5. Génération et sauvegarde du graphique ZCR / durée
+    chemin_image_zcr = sauvegarder_graphique_zcr(
+        zcr_frames=zcr_frames,
+        sr=sr,
+        hop_length=hop_length,
+        duree=duree_secondes,
+        nom_audio=chemin_audio.name,
+        dossier_sortie=dossier_graphiques_zcr,
+    )
+
+    # 6. Retour des métadonnées structurées pour le fichier CSV
     return {
         "nom_fichier": chemin_audio.name,
         "chemin_relatif": str(chemin_audio.relative_to(racine_projet)),
         "chemin_graphique": str(chemin_image.relative_to(racine_projet)),
+        "chemin_graphique_zcr": str(chemin_image_zcr.relative_to(racine_projet)),
         "frequence_echantillonnage_hz": sr,
         "duree_secondes": round(duree_secondes, 4),
         "nombre_echantillons": nb_echantillons,
@@ -122,6 +180,7 @@ def analyser_et_enregistrer_audio(
         "energie_rms_moyenne": round(energie_rms, 6),
         "energie_moyenne": round(energie_moyenne, 6),
         "variance": round(variance, 6),
+        "zcr_moyen": round(zcr_moyen, 6),
     }
 
 
@@ -133,7 +192,8 @@ def executer_pipeline_audio():
     # Définition des chemins du projet
     racine = obtenir_chemins_projet()
     dossier_audio = racine / "data" / "processed" / "audio" / "extrait"
-    dossier_graphiques = racine / "reports" / "graphiques"
+    dossier_graphiques_amplitude = racine / "reports" / "graphiques" / "amplitude"
+    dossier_graphiques_ZCR = racine / "reports" / "graphiques" / "images_ZCR"
     fichier_csv = racine / "data" / "processed" / "audio.csv"
 
     # Vérification de l'existence du dossier source
@@ -142,7 +202,8 @@ def executer_pipeline_audio():
         return
 
     # Création des dossiers de destination si nécessaire
-    dossier_graphiques.mkdir(parents=True, exist_ok=True)
+    dossier_graphiques_amplitude.mkdir(parents=True, exist_ok=True)
+    dossier_graphiques_ZCR.mkdir(parents=True, exist_ok=True)
     fichier_csv.parent.mkdir(parents=True, exist_ok=True)
 
     # Récupération des fichiers déjà traités
@@ -165,11 +226,12 @@ def executer_pipeline_audio():
         print(f"Aucun fichier audio trouvé dans : {dossier_audio}")
         return
 
-    # Colonnes du fichier CSV
+    # Colonnes du fichier CSV (incluant le graphique ZCR et le ZCR moyen)
     colonnes_csv = [
         "nom_fichier",
         "chemin_relatif",
         "chemin_graphique",
+        "chemin_graphique_zcr",
         "frequence_echantillonnage_hz",
         "duree_secondes",
         "nombre_echantillons",
@@ -177,6 +239,7 @@ def executer_pipeline_audio():
         "energie_rms_moyenne",
         "energie_moyenne",
         "variance",
+        "zcr_moyen",
     ]
 
     # Ouverture du CSV en mode ajout ('a' = append) pour conserver l'existant
@@ -202,7 +265,8 @@ def executer_pipeline_audio():
             try:
                 infos_audio = analyser_et_enregistrer_audio(
                     chemin_audio=chemin_audio,
-                    dossier_graphiques=dossier_graphiques,
+                    dossier_graphiques_amplitude=dossier_graphiques_amplitude,
+                    dossier_graphiques_zcr=dossier_graphiques_ZCR,
                     racine_projet=racine,
                 )
                 # Écriture immédiate de la ligne dans le CSV
@@ -215,7 +279,8 @@ def executer_pipeline_audio():
     print("-" * 50)
     print(f"Résumé : {nouveaux_traites} nouveau(x) traité(s) | {ignores} sauté(s).")
     print(f"Données enregistrées dans : {fichier_csv}")
-    print(f"Graphiques sauvegardés dans : {dossier_graphiques}")
+    print(f"Graphiques amplitude dans : {dossier_graphiques_amplitude}")
+    print(f"Graphiques ZCR dans : {dossier_graphiques_ZCR}")
 
 
 if __name__ == "__main__":

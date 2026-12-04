@@ -84,6 +84,8 @@ paraspeech/
 │   └── signal_visualisation.ipynb
 ├── reports/
 │   └── graphiques/
+│       ├── amplitude/
+│       └── images_ZCR/
 ├── src/
 │   ├── alignment/
 │   │   └── .gitkeep
