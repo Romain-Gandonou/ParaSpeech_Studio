@@ -1,0 +1,8 @@
+segment_id,source_id,debut_s,fin_s,duree_s,silence_apres_s,role,langue,locuteur,amplitude_max,rms,ratio_silence,zcr,fichier_audio
+V003_SEG0001,V003,1.098,2.422,1.324,0.148,,,,0.949982,0.214443,0.1088,0.114781,data/processed/segments/V003/V003_SEG0001.wav
+V003_SEG0002,V003,2.57,4.886,2.316,0.212,,,,0.606598,0.118038,0.1058,0.161721,data/processed/segments/V003/V003_SEG0002.wav
+V003_SEG0003,V003,5.098,6.774,1.676,0.308,,,,0.648438,0.085271,0.1472,0.091023,data/processed/segments/V003/V003_SEG0003.wav
+V003_SEG0004,V003,7.082,10.454,3.372,7.124,,,,0.93689,0.138192,0.1241,0.083667,data/processed/segments/V003/V003_SEG0004.wav
+V003_SEG0005,V003,17.578,22.422,4.844,1.588,,,,0.90976,0.125166,0.1213,0.089995,data/processed/segments/V003/V003_SEG0005.wav
+V003_SEG0006,V003,24.01,25.75,1.74,7.476,,,,0.927002,0.171235,0.1538,0.079039,data/processed/segments/V003/V003_SEG0006.wav
+V003_SEG0007,V003,33.226,37.11,3.884,1.7834,,,,0.908478,0.178638,0.1329,0.085553,data/processed/segments/V003/V003_SEG0007.wav
