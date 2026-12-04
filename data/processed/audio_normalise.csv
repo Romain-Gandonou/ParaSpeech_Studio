@@ -1,0 +1,4 @@
+nom_fichier,chemin_relatif,frequence_echantillonnage_hz,duree_secondes,nombre_echantillons,amplitude_max,energie_rms_moyenne,energie_moyenne,variance,zcr_moyen
+V001.wav,data/processed/audio/normalise/V001.wav,16000,3266.4439,52263103,0.95,0.182903,-0.0,0.033453,0.136047
+V002.wav,data/processed/audio/normalise/V002.wav,16000,47.3222,757156,0.95,0.138699,-0.0,0.019237,0.089986
+V003.wav,data/processed/audio/normalise/V003.wav,16000,38.8934,622295,0.95,0.132059,0.0,0.01744,0.101451

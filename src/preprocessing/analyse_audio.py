@@ -128,7 +128,7 @@ def analyser_et_enregistrer_audio(
     (amplitude et ZCR) et retourne un dictionnaire contenant ses métadonnées.
     """
     # 1. Chargement du signal en mono (mono=True) à sa fréquence d'origine (sr=None)
-    signal, sr = librosa.load(chemin_audio, sr=None, mono=True)
+    signal, sr = librosa.load(chemin_audio, mono=True)
 
     # 2. Calcul des informations fondamentales
     nb_echantillons = len(signal)

@@ -75,6 +75,7 @@ paraspeech/
 │   │   │       └── .gitkeep
 │   │   ├── .gitkeep
 │   │   ├── audio.csv
+│   │   ├── audio_normalise.csv
 │   │   └── videos.csv
 │   └── raw/
 │       └── .gitkeep
@@ -98,7 +99,8 @@ paraspeech/
 │   ├── preprocessing/
 │   │   ├── .gitkeep
 │   │   ├── analyse_audio.py
-│   │   └── extraire_enregistrer_audio.py
+│   │   ├── extraire_enregistrer_audio.py
+│   │   └── normalise.py
 │   └── utils/
 │       └── update_readme.py
 ├── tests/
