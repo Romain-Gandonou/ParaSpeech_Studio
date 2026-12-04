@@ -67,12 +67,22 @@ paraspeech/
 │   └── .gitkeep
 ├── data/
 │   ├── annotations/
-│   │   └── .gitkeep
+│   │   ├── .gitkeep
+│   │   ├── V001_segments_v01.csv
+│   │   ├── V001_silences_v01.csv
+│   │   ├── V002_segments_v01.csv
+│   │   ├── V002_silences_v01.csv
+│   │   ├── V003_segments_v01.csv
+│   │   └── V003_silences_v01.csv
 │   ├── processed/
 │   │   ├── audio/
 │   │   │   ├── extrait/
 │   │   │   └── normalise/
 │   │   │       └── .gitkeep
+│   │   ├── segments/
+│   │   │   ├── V001/
+│   │   │   ├── V002/
+│   │   │   └── V003/
 │   │   ├── .gitkeep
 │   │   ├── audio.csv
 │   │   ├── audio_normalise.csv
@@ -100,11 +110,13 @@ paraspeech/
 │   │   ├── .gitkeep
 │   │   ├── analyse_audio.py
 │   │   ├── extraire_enregistrer_audio.py
-│   │   └── normalise.py
+│   │   ├── normalise.py
+│   │   └── segmenter.py
 │   └── utils/
 │       └── update_readme.py
 ├── tests/
 │   └── .gitkeep
+├── .env
 ├── .gitignore
 ├── README.md
 └── requirements.txt

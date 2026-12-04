@@ -15,6 +15,7 @@ DOSSIERS_IGNORES = {
     "__pycache__",
     ".ipynb_checkpoints",
     ".vscode",
+    ".db"
 }
 
 # Extensions de données brutes ou images générées en masse à masquer
