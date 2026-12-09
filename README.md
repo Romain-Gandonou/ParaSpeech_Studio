@@ -87,8 +87,9 @@ paraspeech/
 │   │   ├── audio.csv
 │   │   ├── audio_normalise.csv
 │   │   └── videos.csv
-│   └── raw/
-│       └── .gitkeep
+│   ├── raw/
+│   │   └── .gitkeep
+│   └── paraspeech.db
 ├── notebooks/
 │   ├── .gitkeep
 │   ├── extraire_audio.ipynb
@@ -109,6 +110,7 @@ paraspeech/
 │   ├── preprocessing/
 │   │   ├── .gitkeep
 │   │   ├── analyse_audio.py
+│   │   ├── construire_dataset_sql.py
 │   │   ├── extraire_enregistrer_audio.py
 │   │   ├── normalise.py
 │   │   └── segmenter.py
