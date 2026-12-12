@@ -69,11 +69,17 @@ paraspeech/
 │   ├── annotations/
 │   │   ├── .gitkeep
 │   │   ├── V001_segments_v01.csv
+│   │   ├── V001_segments_v02.csv
 │   │   ├── V001_silences_v01.csv
+│   │   ├── V001_silences_v02.csv
 │   │   ├── V002_segments_v01.csv
+│   │   ├── V002_segments_v02.csv
 │   │   ├── V002_silences_v01.csv
+│   │   ├── V002_silences_v02.csv
 │   │   ├── V003_segments_v01.csv
-│   │   └── V003_silences_v01.csv
+│   │   ├── V003_segments_v02.csv
+│   │   ├── V003_silences_v01.csv
+│   │   └── V003_silences_v02.csv
 │   ├── processed/
 │   │   ├── audio/
 │   │   │   ├── extrait/

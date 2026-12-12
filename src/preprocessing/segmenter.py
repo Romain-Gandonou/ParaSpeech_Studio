@@ -33,10 +33,19 @@ def obtenir_chemin_csv_versionne(dossier_annotations: Path, source_id: str, type
             return chemin_candidat
         version += 1
 
-def calculer_ratio_silence(segment: np.ndarray, seuil_amplitude: float = 0.01) -> float:
+def calculer_ratio_silence(segment: np.ndarray, facteur_relatif: float = 0.15) -> float:
+    """
+    Calcule la proportion d'échantillons sous un seuil RELATIF au niveau RMS du segment
+    (mesure les vraies pauses internes, indépendamment du volume global).
+    """
     if len(segment) == 0:
         return 1.0
-    return float(np.sum(np.abs(segment) < seuil_amplitude) / len(segment))
+    rms_seg = float(np.sqrt(np.mean(segment**2)))
+    if rms_seg == 0.0:
+        return 1.0
+    seuil_relatif = facteur_relatif * rms_seg
+    return float(np.sum(np.abs(segment) < seuil_relatif) / len(segment))
+
 
 def segmenter_phase1_vad(
     chemin_audio: Path,
@@ -64,6 +73,7 @@ def segmenter_phase1_vad(
         threshold=0.5,
         min_speech_duration_ms=1000,
         min_silence_duration_ms=400,
+        max_speech_duration_s=15,
         speech_pad_ms=150,
         return_seconds=False,
     )

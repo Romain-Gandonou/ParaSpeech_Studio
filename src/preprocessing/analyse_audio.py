@@ -128,7 +128,7 @@ def analyser_et_enregistrer_audio(
     (amplitude et ZCR) et retourne un dictionnaire contenant ses métadonnées.
     """
     # 1. Chargement du signal en mono (mono=True) à sa fréquence d'origine (sr=None)
-    signal, sr = librosa.load(chemin_audio, mono=True)
+    signal, sr = librosa.load(chemin_audio, sr=None, mono=True)
 
     # 2. Calcul des informations fondamentales
     nb_echantillons = len(signal)
@@ -144,6 +144,9 @@ def analyser_et_enregistrer_audio(
         # Calcul du Zero-Crossing Rate fenêtre par fenêtre, puis sa moyenne globale
         zcr_frames = librosa.feature.zero_crossing_rate(y=signal, hop_length=hop_length)[0]
         zcr_moyen = float(np.mean(zcr_frames))
+        # Taux d'échantillons atteignant le plafond numérique (>= 0.999) : preuve objective d'écrêtage
+        taux_ecretage_pct = float(np.mean(np.abs(signal) >= 0.999) * 100.0)
+
     else:
         amplitude_max = energie_rms = energie_moyenne = variance = zcr_moyen = 0.0
         zcr_frames = np.array([])
@@ -181,6 +184,7 @@ def analyser_et_enregistrer_audio(
         "energie_moyenne": round(energie_moyenne, 6),
         "variance": round(variance, 6),
         "zcr_moyen": round(zcr_moyen, 6),
+        "taux_ecretage_pct": round(taux_ecretage_pct, 6)
     }
 
 
@@ -240,6 +244,7 @@ def executer_pipeline_audio():
         "energie_moyenne",
         "variance",
         "zcr_moyen",
+        "taux_ecretage_pct",
     ]
 
     # Ouverture du CSV en mode ajout ('a' = append) pour conserver l'existant

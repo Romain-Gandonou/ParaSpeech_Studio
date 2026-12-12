@@ -24,6 +24,20 @@ def obtenir_chemins_projet() -> Path:
             return parent
     return chemin_actuel.parents[2]
 
+def obtenir_dernieres_versions_csv(dossier_annotations: Path, type_table: str) -> list[Path]:
+    """
+    Pour chaque source_id (V001, V002...), ne retient QUE le fichier CSV ayant
+    le numéro de version le plus élevé (ex: V001_segments_v02.csv) afin d'éviter
+    les doublons de clés primaires lors de la reconstruction SQL.
+    """
+    derniers_fichiers = {}
+    for fichier in sorted(dossier_annotations.glob(f"*_{type_table}_v*.csv")):
+        source_id = fichier.stem.split("_")[0]
+        # Comme la liste est triée par ordre alphabétique (_v01, _v02...),
+        # chaque itération écrase la précédente et garde la dernière version.
+        derniers_fichiers[source_id] = fichier
+    return list(derniers_fichiers.values())
+
 
 def initialiser_schema_sql(curseur: sqlite3.Cursor) -> None:
     """
@@ -143,7 +157,7 @@ def alimenter_base_donnees(racine: Path, connexion: sqlite3.Connection) -> None:
 
     # --- C. Chargement de la table 'segments' (tous les fichiers *_segments_v*.csv) ---
     dossier_annotations = racine / "data" / "annotations"
-    fichiers_segments = sorted(dossier_annotations.glob("*_segments_v*.csv"))
+    fichiers_segments = obtenir_dernieres_versions_csv(dossier_annotations, "segments")
     total_segments = 0
 
     for fichier_seg in fichiers_segments:
@@ -156,7 +170,8 @@ def alimenter_base_donnees(racine: Path, connexion: sqlite3.Connection) -> None:
     print(f"[OK] Table 'segments' : {total_segments} segment(s) inséré(s) depuis {len(fichiers_segments)} fichier(s).")
 
     # --- D. Chargement de la table 'silences' (tous les fichiers *_silences_v*.csv) ---
-    fichiers_silences = sorted(dossier_annotations.glob("*_silences_v*.csv"))
+    fichiers_silences = obtenir_dernieres_versions_csv(dossier_annotations, "silences")
+
     total_silences = 0
 
     for fichier_sil in fichiers_silences:

@@ -1,4 +1,4 @@
-nom_fichier,chemin_relatif,chemin_graphique,chemin_graphique_zcr,frequence_echantillonnage_hz,duree_secondes,nombre_echantillons,amplitude_max,energie_rms_moyenne,energie_moyenne,variance,zcr_moyen
-V001.wav,data/processed/audio/extrait/V001.wav,reports/graphiques/amplitude/V001_amplitude.png,reports/graphiques/images_ZCR/V001_zcr.png,22050,3266.4439,72025089,1.195652,0.192444,3e-06,0.037035,0.10329
-V002.wav,data/processed/audio/extrait/V002.wav,reports/graphiques/amplitude/V002_amplitude.png,reports/graphiques/images_ZCR/V002_zcr.png,22050,47.3223,1043456,0.99956,0.145669,-4.9e-05,0.02122,0.067741
-V003.wav,data/processed/audio/extrait/V003.wav,reports/graphiques/amplitude/V003_amplitude.png,reports/graphiques/images_ZCR/V003_zcr.png,22050,38.8935,857601,0.999395,0.139004,-6.3e-05,0.019322,0.077469
+nom_fichier,chemin_relatif,chemin_graphique,chemin_graphique_zcr,frequence_echantillonnage_hz,duree_secondes,nombre_echantillons,amplitude_max,energie_rms_moyenne,energie_moyenne,variance,zcr_moyen,taux_ecretage_pct
+V001.wav,data/processed/audio/extrait/V001.wav,reports/graphiques/amplitude/V001_amplitude.png,reports/graphiques/images_ZCR/V001_zcr.png,16000,3266.4439,52263103,1.0,0.19253,3e-06,0.037068,0.136045,5.7e-05
+V002.wav,data/processed/audio/extrait/V002.wav,reports/graphiques/amplitude/V002_amplitude.png,reports/graphiques/images_ZCR/V002_zcr.png,16000,47.3222,757156,0.997742,0.145676,-4.9e-05,0.021222,0.090084,0.0
+V003.wav,data/processed/audio/extrait/V003.wav,reports/graphiques/amplitude/V003_amplitude.png,reports/graphiques/images_ZCR/V003_zcr.png,16000,38.8934,622295,0.999969,0.139014,-6.3e-05,0.019325,0.101508,0.000482
