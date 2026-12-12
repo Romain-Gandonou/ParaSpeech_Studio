@@ -101,9 +101,10 @@ paraspeech/
 │   ├── extraire_audio.ipynb
 │   └── signal_visualisation.ipynb
 ├── reports/
-│   └── graphiques/
-│       ├── amplitude/
-│       └── images_ZCR/
+│   ├── graphiques/
+│   │   ├── amplitude/
+│   │   └── images_ZCR/
+│   └── rapport.md
 ├── src/
 │   ├── alignment/
 │   │   └── .gitkeep
