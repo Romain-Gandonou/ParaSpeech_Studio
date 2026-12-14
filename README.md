@@ -168,3 +168,16 @@ peut plus reproduire.
 
 - Forme du message des commits : " "Chaque message de commit doit décrire de façon claire et explicite quel fichier a été modifié ou quelle action a été effectuée, afin que n'importe quel collaborateur puisse comprendre l'historique, même plusieurs mois après."
 "
+
+---
+
+## Phase 2 — Alignement supervisé (V2)
+
+Protocole reproductible (`GroupKFold` par vidéo, `random_state=42`) :
+
+1. **Segmentation fine (`v03`) :** `python3 -m src.preprocessing.segmenter_fin`
+2. **Paires candidates, features et baseline mathématique :** `python3 -m src.alignment.candidate_pairs`
+3. **Annotation manuelle (`Y = 1` / `Y = 0`) :** `python3 -m src.alignment.annotate_sample`
+4. **Entraînement et comparaison des 6 modèles :** `python3 -m src.models.train_alignment`
+5. **Inférence V2 (scores et statuts) :** `python3 -m src.models.predict_alignment`
+6. **Graphiques d'évaluation (comparaison + matrices de confusion) :** `python3 -m src.evaluation.plot_phase2`

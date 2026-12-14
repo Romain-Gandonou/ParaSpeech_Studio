@@ -354,3 +354,52 @@ Le script `src/alignment/generer_paires.py` générera les paires candidates $(S
 - changement de signature acoustique.
 
 Il exportera ensuite le fichier prêt à annoter, avec la variable cible $Y \in \{0, 1\}$.
+
+## Phase 2 — Machine Learning supervisé (Alignement V2)
+
+### 2.1 Formulation du problème
+L'alignement semi-automatique entre la parole source et son interprétation consécutive est formulé comme un problème de **classification binaire supervisée**. Pour chaque paire candidate de segments $(S_i, T_j)$ issue d'une même vidéo, la variable cible $Y$ est définie par :
+
+$$Y = \begin{cases} 1 & \text{si } T_j \text{ est l'interprétation de } S_i, \\ 0 & \text{sinon.} \end{cases}$$
+
+### 2.2 Affinage de la segmentation avant alignement (`v02` → `v03`)
+Lors de l'inspection auditive des premières paires issues de la segmentation V1 (`v02` : 392 segments pour `V001`, 9 pour `V002`, 7 pour `V003`), il est apparu que l'interprète enchaînait souvent très rapidement après l'orateur (pause inférieure à 400 ms). Une segmentation plus fine (`src/preprocessing/segmenter_fin.py`) a donc été produite avec Silero VAD (`threshold=0.60`, `min_speech_duration_ms=500`, `min_silence_duration_ms=200`, `max_speech_duration_s=10`, `speech_pad_ms=50`), portant le corpus à **710 segments** (`V001` : 672, `V002` : 20, `V003` : 18) dans `data/annotations/V00*_segments_v03.csv`.
+
+### 2.3 Paires candidates, features et baseline mathématique
+Les paires candidates sont générées dans `src/alignment/candidate_pairs.py` (`max_lookahead=3`, `max_gap_sec=15.0` s) et décrites par 16 features dans `src/features/pair_features.py` (durées et ratios, écart temporel, différence d'indices, RMS, ratio de silence, position relative, ZCR et `speaker_change_proxy`).
+
+La baseline mathématique (`src/alignment/baseline.py`) calcule :
+
+$$\text{Score} = 0.35\,T + 0.30\,D + 0.20\,P + 0.15\,A$$
+
+### 2.4 Annotation et protocole d'évaluation
+Un jeu de **69 paires** (`V001` : 26 négatives / 4 positives ; `V002` : 16 / 5 ; `V003` : 14 / 4 ; soit **56 négatives et 13 positives**) a été annoté manuellement via `src/alignment/annotate_sample.py` (`data/annotations/pairs_labeled.csv`).
+
+Les modèles sont comparés dans `src/models/train_alignment.py` par validation croisée **`GroupKFold` (3 folds sur `video_id`)** pour éviter toute fuite de données entre vidéos, avec standardisation (`StandardScaler`) et gestion du déséquilibre (`class_weight="balanced"`).
+
+### 2.5 Résultats comparatifs (`models/phase2_metrics.json`)
+
+| Modèle | Accuracy | Precision | Recall | F1-score | ROC-AUC | TP | FP | FN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline Mathématique (seuil 0,5) | 0,5507 | 0,2857 | **0,9231** | 0,4364 | 0,7582 | 12 | 30 | 1 |
+| Régression Logistique | 0,7826 | 0,4500 | 0,6923 | 0,5455 | 0,7940 | 9 | 11 | 4 |
+| KNN ($k=5$, distance) | 0,7826 | 0,3333 | 0,1538 | 0,2105 | 0,8228 | 2 | 4 | 11 |
+| SVM (RBF) | 0,7246 | 0,3636 | 0,6154 | 0,4571 | 0,7280 | 8 | 14 | 5 |
+| Arbre de décision (`max_depth=4`) | 0,8551 | **0,7143** | 0,3846 | 0,5000 | 0,6745 | 5 | 2 | 8 |
+| **Random Forest (`n=200`, `depth=5`)** | **0,8551** | 0,6000 | 0,6923 | **0,6429** | **0,8475** | **9** | **6** | **4** |
+| Gradient Boosting | 0,8116 | 0,5000 | 0,3846 | 0,4348 | 0,8118 | 5 | 5 | 8 |
+
+**Conclusion V2 :** Random Forest surpasse nettement la baseline mathématique (F1 : **0,6429** vs 0,4364 ; ROC-AUC : **0,8475** vs 0,7582) en divisant les faux positifs par 5 (6 contre 30). Le modèle est sauvegardé dans `models/alignment_classifier_v2.joblib` et appliqué à l'ensemble des paires via `src/models/predict_alignment.py` (`data/processed/pairs_scored_v2.csv`).
+
+### 2.6 Matrice de confusion du modèle retenu (Random Forest)
+
+Sur les 69 paires annotées évaluées en validation croisée `GroupKFold` (3 folds par vidéo) :
+
+| Réel \ Prédit | Prédit `0` (Mauvaise paire) | Prédit `1` (Bonne paire) | Total |
+| :--- | :---: | :---: | :---: |
+| **Réel `0` (Mauvaise paire)** | **50** (TN) | **6** (FP) | 56 |
+| **Réel `1` (Bonne paire)** | **4** (FN) | **9** (TP) | 13 |
+| **Total** | 54 | 15 | **69** |
+
+* **Graphique comparatif des modèles :** `reports/graphiques/phase2/comparaison_modeles_v2.png`
+* **Matrices de confusion :** `reports/graphiques/phase2/matrice_confusion_v2.png`
